@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f4b">
+<title>Mis acciones en vivo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calma de pizarra de bolsa, sin ruido; para un principiante.
+   IDEA: la pizarra de cotizaciones de una casa de bolsa.
+   PICTURE: tarjetas con precio grande, variacion del dia y mini grafico de la sesion.
+   COLOUR/TYPE: banda azul oxford, paneles blancos, verde/rojo solo para subir/bajar; Red Hat.
+   LAYOUT: una columna en el celular, rejilla en pantallas anchas. */
+:root{color-scheme:light dark;--bg:light-dark(#eef1f7,#070f26);--panel:light-dark(#fff,#0f1d42);--ink:light-dark(#0b1424,#eef2fb);--mute:light-dark(#5a6478,#9aa6c2);--band:#0b1f4b;--up:light-dark(#0a7d45,#3ddc8a);--down:light-dark(#c0213a,#ff6b81);--line:light-dark(#dde2ec,#22305a);--acc:#e0115f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:20px max(5vw,16px) 18px}
+h1{font:800 clamp(26px,6vw,40px)/1.05 "Red Hat Display",sans-serif;margin:0 0 6px;text-wrap:balance}
+.st{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14px;color:#c9d4ee}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#8892a8;margin-right:6px;vertical-align:middle}
+.dot.open{background:#3ddc8a;box-shadow:0 0 0 4px #3ddc8a33}
+main{padding:18px max(5vw,16px) 40px;max-width:1240px;margin:0 auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 16px 12px;position:relative}
+.top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.sym{font:800 22px/1.1 "Red Hat Display",sans-serif}
+.name{font-size:13px;color:var(--mute)}
+.x{border:0;background:none;color:var(--mute);font-size:22px;width:44px;height:44px;margin:-10px -10px 0 0;border-radius:10px;cursor:pointer}
+.x:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.price{font:800 clamp(34px,9vw,44px)/1.1 "Red Hat Display",sans-serif;margin:8px 0 2px;white-space:nowrap;font-variant-numeric:tabular-nums;border-radius:8px;transition:background .6s}
+.chg{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.up{color:var(--up)}.down{color:var(--down)}
+.flash-up{background:color-mix(in srgb,var(--up) 22%,transparent)}.flash-down{background:color-mix(in srgb,var(--down) 22%,transparent)}
+svg.sp{display:block;width:100%;height:44px;margin-top:8px}
+.meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:var(--mute);margin-top:6px}
+.add{display:flex;gap:10px;margin:0 0 16px;flex-wrap:wrap}
+input{font:16px "Red Hat Text",sans-serif;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);flex:1 1 180px;text-transform:uppercase}
+input.key{text-transform:none}
+input::placeholder{text-transform:none}
+button.b{font:700 16px "Red Hat Text",sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--band);color:#fff;cursor:pointer}
+button.ghost{background:none;color:var(--mute);border:1px solid var(--line)}
+.note{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-top:18px;font-size:15px;color:var(--mute)}
+.note b{color:var(--ink)}
+.setup{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;max-width:640px}
+.setup h2{font:700 24px/1.15 "Red Hat Display",sans-serif;margin:0 0 10px}
+.setup ol{padding-left:22px;margin:8px 0 16px}.setup li{margin:6px 0}
+a{color:var(--acc)}
+.err{color:var(--down);font-size:14px;margin-top:8px;min-height:1em}
+.empty{color:var(--mute);padding:20px 0}
+@media (prefers-reduced-motion:reduce){.price{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Mis acciones en vivo</h1>
+  <div class="st"><span><span class="dot" id="dot"></span><span id="mkt">Revisando el mercado…</span></span><span id="upd"></span></div>
+</header>
+<main>
+  <section id="setup" class="setup" hidden>
+    <h2>Un paso antes de empezar</h2>
+    <p>Los precios vienen de <b>Finnhub</b>, un servicio gratuito. Necesita una “clave” gratis (no es una contraseña ni pide tarjeta):</p>
+    <ol>
+      <li>Entra a <a href="https://finnhub.io/register" target="_blank" rel="noopener">finnhub.io/register</a> y crea una cuenta gratis con tu correo.</li>
+      <li>Al entrar verás tu <b>API Key</b> en el panel (una fila de letras y números).</li>
+      <li>Cópiala y pégala aquí abajo. Se guarda solo en este navegador.</li>
+    </ol>
+    <form id="kf" class="add"><input class="key" id="key" placeholder="Pega tu API Key aquí" autocomplete="off" spellcheck="false"><button class="b">Guardar</button></form>
+    <div class="err" id="kerr"></div>
+  </section>
+
+  <section id="app" hidden>
+    <form id="af" class="add"><input id="sym" placeholder="Agregar símbolo, ej. AAPL" maxlength="10" autocomplete="off" spellcheck="false"><button class="b">Agregar</button></form>
+    <div class="err" id="aerr"></div>
+    <div class="grid" id="grid"></div>
+    <div class="note">
+      <p><b>¿Qué tan “en vivo” es?</b> Durante el horario de la bolsa de EE. UU. el precio es del último trato y se actualiza solo cada pocos segundos. Fuera de horario, los fines de semana y feriados verás el precio del último cierre.</p>
+      <p><b>Horario en hora de Lima:</b> lunes a viernes de 9:30 a. m. a 4:00 p. m. (de marzo a noviembre, cuando EE. UU. cambia la hora, es de 8:30 a. m. a 3:00 p. m.).</p>
+      <p><b>Recuerda:</b> si inviertes a largo plazo en ETFs como VOO, no necesitas mirar el precio cada minuto. Esta pantalla es para informarte, no para apurarte.</p>
+      <p><button class="b ghost" id="reset" type="button">Cambiar clave de Finnhub</button></p>
+    </div>
+  </section>
+</main>
+<script>
+{
+const NAMES={NVDA:"NVIDIA",VOO:"Vanguard S&P 500 ETF",SPY:"SPDR S&P 500 ETF",AAPL:"Apple",MSFT:"Microsoft",AMZN:"Amazon",GOOGL:"Alphabet (Google)",META:"Meta",TSLA:"Tesla",QQQ:"Invesco QQQ (Nasdaq 100)",VT:"Vanguard Total World ETF",VTI:"Vanguard Total Stock Market ETF",BRK_B:"Berkshire Hathaway",SCCO:"Southern Copper",BAP:"Credicorp"};
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let key=store.get("fh_key","");
+let syms=store.get("fh_syms",["NVDA","VOO","SPY"]);
+const data={};   // sym -> {c,d,dp,pc,t,h,l, hist:[]}
+let timer=null, open=false;
+const money=n=>n==null||isNaN(n)?"—":"$"+n.toLocaleString("es-PE",{minimumFractionDigits:2,maximumFractionDigits:2});
+const sign=n=>(n>0?"+":n<0?"−":"")+Math.abs(n).toLocaleString("es-PE",{minimumFractionDigits:2,maximumFractionDigits:2});
+const lima=ts=>new Date(ts).toLocaleString("es-PE",{timeZone:"America/Lima",weekday:"short",hour:"numeric",minute:"2-digit",second:"2-digit"});
+
+function show(){ $("setup").hidden=!!key; $("app").hidden=!key; if(key){render();start()} }
+
+function marketLocal(){
+  const ny=new Date(new Date().toLocaleString("en-US",{timeZone:"America/New_York"}));
+  const d=ny.getDay(), m=ny.getHours()*60+ny.getMinutes();
+  return d>0&&d<6&&m>=570&&m<960;
+}
+async function marketStatus(){
+  try{
+    const r=await fetch("https://finnhub.io/api/v1/stock/market-status?exchange=US&token="+encodeURIComponent(key));
+    if(!r.ok) throw 0; const j=await r.json();
+    open=!!j.isOpen;
+    const s=j.session;
+    $("mkt").textContent=open?"Mercado abierto":(s==="pre-market"?"Pre-apertura (aún cerrado)":s==="post-market"?"Después del cierre":"Mercado cerrado")+(j.holiday?" · Feriado: "+j.holiday:"");
+  }catch(e){ open=marketLocal(); $("mkt").textContent=open?"Mercado abierto":"Mercado cerrado"; }
+  $("dot").className="dot"+(open?" open":"");
+}
+
+async function quote(s){
+  const r=await fetch("https://finnhub.io/api/v1/quote?symbol="+encodeURIComponent(s)+"&token="+encodeURIComponent(key));
+  if(r.status===401||r.status===403) throw {auth:true};
+  if(r.status===429) throw {rate:true};
+  if(!r.ok) throw {};
+  return r.json();
+}
+
+async function refresh(){
+  let authFail=false, rate=false;
+  await Promise.all(syms.map(async s=>{
+    try{
+      const q=await quote(s);
+      if(!q||!q.c){ data[s]={...(data[s]||{}),bad:true}; return; }
+      const prev=data[s]; const hist=(prev&&prev.hist)||[];
+      if(!hist.length||hist[hist.length-1]!==q.c) hist.push(q.c);
+      if(hist.length>120) hist.shift();
+      data[s]={...q,hist,bad:false,moved:prev&&prev.c!=null&&prev.c!==q.c?(q.c>prev.c?"up":"down"):null};
+    }catch(e){ if(e.auth) authFail=true; if(e.rate) rate=true; }
+  }));
+  if(authFail){ $("aerr").textContent="Finnhub no aceptó la clave. Revisa que esté bien copiada (botón “Cambiar clave” abajo)."; }
+  else if(rate){ $("aerr").textContent="Demasiadas consultas por minuto; bajo el ritmo un momento."; }
+  else $("aerr").textContent="";
+  $("upd").textContent="Última revisión: "+new Date().toLocaleTimeString("es-PE",{timeZone:"America/Lima",hour:"numeric",minute:"2-digit",second:"2-digit"})+" (Lima)";
+  render();
+}
+
+function spark(h,cls){
+  if(!h||h.length<2) return '';
+  const mn=Math.min(...h),mx=Math.max(...h),rg=mx-mn||1;
+  const pts=h.map((v,i)=>(i/(h.length-1)*100).toFixed(2)+","+(40-(v-mn)/rg*36).toFixed(2)).join(" ");
+  return '<svg class="sp" viewBox="0 0 100 44" preserveAspectRatio="none" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" class="'+cls+'"/></svg>';
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function render(){
+  const g=$("grid");
+  if(!syms.length){ g.innerHTML='<p class="empty">No tienes símbolos. Agrega uno arriba, por ejemplo VOO.</p>'; return; }
+  g.innerHTML=syms.map(s=>{
+    const q=data[s]; const nm=NAMES[s.replace(".","_")]||"";
+    if(!q) return '<article class="card"><div class="top"><div><div class="sym">'+esc(s)+'</div><div class="name">'+esc(nm)+'</div></div><button class="x" data-rm="'+esc(s)+'" aria-label="Quitar '+esc(s)+'">×</button></div><div class="price">…</div><div class="meta">Cargando…</div></article>';
+    if(q.bad) return '<article class="card"><div class="top"><div><div class="sym">'+esc(s)+'</div></div><button class="x" data-rm="'+esc(s)+'" aria-label="Quitar '+esc(s)+'">×</button></div><div class="meta">No encontré este símbolo en la bolsa de EE. UU. Revisa cómo se escribe.</div></article>';
+    const cls=q.d>0?"up":q.d<0?"down":"";
+    const arrow=q.d>0?"▲":q.d<0?"▼":"";
+    return '<article class="card"><div class="top"><div><div class="sym">'+esc(s)+'</div><div class="name">'+esc(nm)+'</div></div><button class="x" data-rm="'+esc(s)+'" aria-label="Quitar '+esc(s)+'">×</button></div>'+
+      '<div class="price'+(q.moved?" flash-"+q.moved:"")+'">'+money(q.c)+'</div>'+
+      '<div class="chg '+cls+'">'+arrow+' '+sign(q.d||0)+' ('+sign(q.dp||0)+'%) hoy</div>'+
+      spark(q.hist,cls)+
+      '<div class="meta"><span>Cierre anterior '+money(q.pc)+'</span><span>Rango hoy '+money(q.l)+' – '+money(q.h)+'</span><span>Último trato: '+(q.t?esc(lima(q.t*1000)):"—")+'</span></div></article>';
+  }).join("");
+  setTimeout(()=>document.querySelectorAll(".flash-up,.flash-down").forEach(e=>e.classList.remove("flash-up","flash-down")),700);
+}
+
+function interval(){ // max ~50 consultas/min (límite gratis: 60)
+  const base=Math.max(10,Math.ceil(syms.length*60/50));
+  return (open?base:60)*1000;
+}
+async function loop(){ await marketStatus(); await refresh(); timer=setTimeout(loop,interval()); }
+function start(){ clearTimeout(timer); loop(); }
+
+$("grid").addEventListener("click",e=>{
+  const b=e.target.closest("[data-rm]"); if(!b) return;
+  syms=syms.filter(s=>s!==b.dataset.rm); store.set("fh_syms",syms); render();
+});
+$("af").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const s=$("sym").value.trim().toUpperCase().replace(/[^A-Z0-9.\-]/g,"");
+  if(!s) return;
+  if(syms.includes(s)){ $("aerr").textContent=s+" ya está en tu lista."; return; }
+  if(syms.length>=25){ $("aerr").textContent="Máximo 25 símbolos con la clave gratuita."; return; }
+  syms.push(s); store.set("fh_syms",syms); $("sym").value=""; render(); refresh();
+});
+$("kf").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const k=$("key").value.trim(); if(!k) return;
+  $("kerr").textContent="Probando la clave…";
+  try{
+    const r=await fetch("https://finnhub.io/api/v1/quote?symbol=SPY&token="+encodeURIComponent(k));
+    if(!r.ok) throw 0; const j=await r.json(); if(!j||!j.c) throw 0;
+    key=k; store.set("fh_key",k); $("kerr").textContent=""; show();
+  }catch(err){ $("kerr").textContent="No funcionó. Revisa que copiaste la clave completa, sin espacios, y que tienes internet."; }
+});
+$("reset").addEventListener("click",()=>{ key=""; store.set("fh_key",""); clearTimeout(timer); $("key").value=""; show(); });
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden&&key) start(); });
+show();
+}
+</script>
+</body>
+</html>
